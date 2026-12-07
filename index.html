@@ -6,14 +6,21 @@
   <title>The Wrong Link: Ken's Side</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #0f172a;
+      background-color: #060b14;
       color: #e2e8f0;
     }
     .font-mono-tech {
       font-family: 'JetBrains Mono', monospace;
+    }
+    .cover-grid {
+      background-color: #0b1322;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
     }
     .fade-in {
       animation: fadeIn 0.4s ease-out;
@@ -24,87 +31,157 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-between bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100 selection:bg-emerald-500 selection:text-slate-900">
+<body class="min-h-screen flex flex-col items-center justify-between bg-[#060b14] text-slate-100 selection:bg-emerald-500 selection:text-slate-900">
 
-  <!-- Header -->
-  <header class="w-full max-w-2xl px-4 py-4 flex items-center justify-between border-b border-slate-700/60 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
-    <div>
-      <p class="text-xs font-mono-tech text-emerald-400 tracking-wider uppercase">Interactive English Story</p>
-      <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">The Wrong Link <span class="text-slate-400 font-normal text-sm">| Ken's Side</span></h1>
-    </div>
-    <button id="btn-endings" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-medium transition">
-      <span>Endings</span>
-      <span id="ending-counter" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono-tech text-xs">0/6</span>
-    </button>
-  </header>
-
-  <!-- Main Story Container -->
-  <main class="w-full max-w-2xl flex-1 px-4 py-6 flex flex-col">
-    <div id="story-card" class="bg-slate-800/80 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden fade-in">
+  <!-- ==================== COVER SCREEN ==================== -->
+  <section id="cover-screen" class="w-full max-w-2xl flex-1 px-4 py-8 sm:py-12 flex flex-col items-center justify-center fade-in">
+    <div class="w-full cover-grid border border-slate-800/90 rounded-3xl p-6 sm:p-10 shadow-2xl flex flex-col items-center text-center">
       
-      <!-- Scene Header -->
-      <div class="px-5 py-3 bg-slate-900/60 border-b border-slate-700/70 flex items-center justify-between">
-        <span id="scene-badge" class="text-xs font-mono-tech uppercase tracking-wider text-cyan-400 font-semibold">SEC. 1</span>
-        <span id="scene-location" class="text-xs sm:text-sm text-slate-300 font-medium">Main Gate (8:35 AM)</span>
+      <!-- NEXT App Icon -->
+      <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-black border border-slate-700/80 shadow-[0_0_25px_rgba(16,185,129,0.12)] flex items-center justify-center mb-6">
+        <span class="font-mono-tech text-white font-bold text-lg sm:text-xl tracking-widest">NEXT</span>
       </div>
 
-      <!-- Illustration Area (4:3) -->
-      <div class="relative w-full aspect-[4/3] bg-slate-900 flex items-center justify-center overflow-hidden border-b border-slate-700/70">
-        <img id="scene-image" src="" alt="Scene illustration" class="w-full h-full object-cover hidden">
-        <div id="image-placeholder" class="flex flex-col items-center justify-center text-slate-500 p-6 text-center">
-          <svg class="w-10 h-10 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-          </svg>
-          <p class="text-xs font-mono-tech">Illustration Placeholder</p>
-          <p id="placeholder-filename" class="text-xs font-mono-tech text-slate-400 mt-1">k_sec1.jpeg</p>
+      <!-- Badge -->
+      <div class="inline-flex items-center px-4 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 font-mono-tech text-[11px] sm:text-xs tracking-widest uppercase mb-5">
+        INTERACTIVE GAMEBOOK • CEFR A1+
+      </div>
+
+      <!-- Title -->
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-2">
+        The Wrong Link
+      </h1>
+      <p class="font-mono-tech text-sm sm:text-base text-emerald-400 tracking-wider uppercase mb-5">
+        — Ken's Side —
+      </p>
+
+      <!-- Tagline -->
+      <p class="text-slate-300 text-sm sm:text-base max-w-md leading-relaxed mb-8">
+        A rainy Monday morning. One strange signal from the basement. One black app you cannot delete.
+      </p>
+
+      <!-- Start Button -->
+      <button id="btn-start-reading" class="w-full max-w-xs py-3.5 px-6 rounded-2xl bg-[#10b981] hover:bg-[#34d399] text-slate-950 font-bold text-base sm:text-lg shadow-lg shadow-emerald-500/20 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 mb-4">
+        <span>Start Reading</span>
+        <span>→</span>
+      </button>
+
+      <!-- Endings Counter Button -->
+      <button id="btn-cover-endings" class="px-5 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-2 mb-10">
+        <span class="text-emerald-400">✨</span>
+        <span>Endings Collected:</span>
+        <span id="cover-ending-counter" class="font-mono-tech text-emerald-400 font-bold">0 / 6</span>
+      </button>
+
+      <!-- 3-Step Guide Cards -->
+      <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex gap-3 items-start">
+          <span class="font-mono-tech text-emerald-400 font-bold text-sm shrink-0">01</span>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Read each short scene and tap a choice to decide Ken's next move.
+          </p>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex gap-3 items-start">
+          <span class="font-mono-tech text-emerald-400 font-bold text-sm shrink-0">02</span>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Use the <strong class="text-white">Audio Bar</strong> to listen in English at your own speed.
+          </p>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex gap-3 items-start">
+          <span class="font-mono-tech text-emerald-400 font-bold text-sm shrink-0">03</span>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Try to discover all <strong class="text-white">2 Main Endings</strong> and <strong class="text-white">4 Bad Ends</strong>!
+          </p>
         </div>
       </div>
 
-      <!-- Audio Player -->
-      <div class="px-5 py-3 bg-slate-900/40 border-b border-slate-700/70 flex items-center gap-3">
-        <span class="text-xs font-mono-tech text-slate-400 uppercase shrink-0">Audio</span>
-        <audio id="scene-audio" controls class="w-full h-8 accent-emerald-500">
-          Your browser does not support the audio element.
-        </audio>
-      </div>
-
-      <!-- Story Text -->
-      <div class="p-5 sm:p-7 space-y-4 text-base sm:text-lg leading-relaxed text-slate-200" id="scene-text">
-        <!-- Paragraphs injected by JS -->
-      </div>
-
-      <!-- Ending Banner (Hidden unless ending) -->
-      <div id="ending-banner" class="hidden mx-5 sm:mx-7 mb-5 p-4 rounded-xl border text-center">
-        <p id="ending-type" class="text-xs font-mono-tech uppercase tracking-widest mb-1"></p>
-        <h2 id="ending-title" class="text-lg sm:text-xl font-bold"></h2>
-      </div>
-
-      <!-- Choices Area -->
-      <div id="choices-container" class="px-5 sm:px-7 pb-6 pt-2 flex flex-col gap-3">
-        <!-- Buttons injected by JS -->
-      </div>
     </div>
-  </main>
+  </section>
+
+  <!-- ==================== STORY VIEW ==================== -->
+  <div id="story-view" class="w-full flex-1 flex-col items-center hidden">
+    <!-- Header -->
+    <header class="w-full max-w-2xl px-4 py-4 flex items-center justify-between border-b border-slate-800 bg-[#060b14]/90 backdrop-blur sticky top-0 z-20">
+      <button id="btn-back-cover" class="text-left group">
+        <p class="text-[11px] font-mono-tech text-emerald-400 tracking-wider uppercase">Interactive English Story</p>
+        <h2 class="text-base sm:text-lg font-bold tracking-tight text-white group-hover:text-emerald-300 transition">
+          The Wrong Link <span class="text-slate-400 font-normal text-xs sm:text-sm">| Ken's Side</span>
+        </h2>
+      </button>
+      <button id="btn-endings" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-medium transition">
+        <span>Endings</span>
+        <span id="ending-counter" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono-tech text-xs">0/6</span>
+      </button>
+    </header>
+
+    <!-- Main Story Container -->
+    <main class="w-full max-w-2xl flex-1 px-4 py-6 flex flex-col">
+      <div id="story-card" class="bg-[#0b1322] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden fade-in">
+        
+        <!-- Scene Header -->
+        <div class="px-5 py-3 bg-slate-900/70 border-b border-slate-800 flex items-center justify-between">
+          <span id="scene-badge" class="text-xs font-mono-tech uppercase tracking-wider text-emerald-400 font-semibold">SEC. 1</span>
+          <span id="scene-location" class="text-xs sm:text-sm text-slate-300 font-medium">Main Gate (8:35 AM)</span>
+        </div>
+
+        <!-- Illustration Area (4:3) -->
+        <div class="relative w-full aspect-[4/3] bg-slate-950 flex items-center justify-center overflow-hidden border-b border-slate-800">
+          <img id="scene-image" src="" alt="Scene illustration" class="w-full h-full object-cover hidden">
+          <div id="image-placeholder" class="flex flex-col items-center justify-center text-slate-500 p-6 text-center">
+            <svg class="w-10 h-10 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <p class="text-xs font-mono-tech">Illustration Placeholder</p>
+            <p id="placeholder-filename" class="text-xs font-mono-tech text-slate-400 mt-1">k_sec1.jpeg</p>
+          </div>
+        </div>
+
+        <!-- Audio Player -->
+        <div class="px-5 py-3 bg-slate-900/40 border-b border-slate-800 flex items-center gap-3">
+          <span class="text-xs font-mono-tech text-slate-400 uppercase shrink-0">Audio</span>
+          <audio id="scene-audio" controls class="w-full h-8 accent-emerald-500">
+            Your browser does not support the audio element.
+          </audio>
+        </div>
+
+        <!-- Story Text -->
+        <div class="p-5 sm:p-7 space-y-4 text-base sm:text-lg leading-relaxed text-slate-200" id="scene-text">
+          <!-- Paragraphs injected by JS -->
+        </div>
+
+        <!-- Ending Banner -->
+        <div id="ending-banner" class="hidden mx-5 sm:mx-7 mb-5 p-4 rounded-xl border text-center">
+          <p id="ending-type" class="text-xs font-mono-tech uppercase tracking-widest mb-1"></p>
+          <h3 id="ending-title" class="text-lg sm:text-xl font-bold"></h3>
+        </div>
+
+        <!-- Choices Area -->
+        <div id="choices-container" class="px-5 sm:px-7 pb-6 pt-2 flex flex-col gap-3">
+          <!-- Buttons injected by JS -->
+        </div>
+      </div>
+    </main>
+  </div>
 
   <!-- Footer -->
-  <footer class="w-full max-w-2xl px-4 py-4 text-center text-xs text-slate-500 flex items-center justify-between border-t border-slate-800">
-    <span>The Wrong Link: Ken's Side (CEFR A1+)</span>
-    <button id="btn-restart-footer" class="text-slate-400 hover:text-emerald-400 underline transition">Restart Story</button>
+  <footer class="w-full max-w-2xl px-4 py-5 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2">
+    <span>The Wrong Link • Interactive English Reading Project</span>
+    <button id="btn-restart-footer" class="hidden text-slate-400 hover:text-emerald-400 underline transition">Back to Title</button>
   </footer>
 
   <!-- Endings Modal -->
   <div id="endings-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-slate-800 border border-slate-600 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4 border-b border-slate-700 pb-3">
+    <div class="bg-[#0b1322] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
         <h3 class="text-lg font-bold text-white">Endings Collection</h3>
         <button id="btn-close-modal" class="text-slate-400 hover:text-white text-xl leading-none">×</button>
       </div>
       <div id="endings-list" class="space-y-2.5 mb-5">
         <!-- List injected by JS -->
       </div>
-      <div class="flex items-center justify-between pt-3 border-t border-slate-700">
+      <div class="flex items-center justify-between pt-3 border-t border-slate-800">
         <button id="btn-reset-progress" class="text-xs text-rose-400 hover:text-rose-300 underline">Reset Collection</button>
-        <button id="btn-close-modal-2" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-medium text-white transition">Close</button>
+        <button id="btn-close-modal-2" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-medium text-white transition">Close</button>
       </div>
     </div>
   </div>
@@ -441,6 +518,30 @@
     function updateEndingCounter() {
       const count = getUnlockedEndings().length;
       document.getElementById('ending-counter').textContent = `${count}/${ENDINGS_META.length}`;
+      document.getElementById('cover-ending-counter').textContent = `${count} / ${ENDINGS_META.length}`;
+    }
+
+    // View Switching
+    const coverScreen = document.getElementById('cover-screen');
+    const storyView = document.getElementById('story-view');
+    const footerRestart = document.getElementById('btn-restart-footer');
+
+    function showCover() {
+      const audioEl = document.getElementById('scene-audio');
+      if (audioEl) audioEl.pause();
+      storyView.classList.add('hidden');
+      storyView.classList.remove('flex');
+      coverScreen.classList.remove('hidden');
+      footerRestart.classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startStory() {
+      coverScreen.classList.add('hidden');
+      storyView.classList.remove('hidden');
+      storyView.classList.add('flex');
+      footerRestart.classList.remove('hidden');
+      renderScene('sec1');
     }
 
     // Render Scene
@@ -450,13 +551,13 @@
 
       const card = document.getElementById('story-card');
       card.classList.remove('fade-in');
-      void card.offsetWidth; // Trigger reflow
+      void card.offsetWidth;
       card.classList.add('fade-in');
 
       document.getElementById('scene-badge').textContent = scene.badge;
       document.getElementById('scene-location').textContent = scene.location;
 
-      // Image handling with graceful placeholder fallback
+      // Image handling
       const imgEl = document.getElementById('scene-image');
       const placeholderEl = document.getElementById('image-placeholder');
       document.getElementById('placeholder-filename').textContent = scene.image;
@@ -480,95 +581,4 @@
       audioEl.load();
 
       // Text
-      const textEl = document.getElementById('scene-text');
-      textEl.innerHTML = scene.text.map(p => `<p>${p}</p>`).join('');
-
-      // Ending Banner
-      const bannerEl = document.getElementById('ending-banner');
-      if (scene.ending) {
-        unlockEnding(scene.ending);
-        const meta = ENDINGS_META.find(e => e.id === scene.ending);
-        bannerEl.classList.remove('hidden', 'bg-emerald-950/60', 'border-emerald-500/50', 'text-emerald-300', 'bg-cyan-950/60', 'border-cyan-500/50', 'text-cyan-300', 'bg-rose-950/60', 'border-rose-500/50', 'text-rose-300');
-        if (meta.color === 'emerald') {
-          bannerEl.classList.add('bg-emerald-950/60', 'border-emerald-500/50', 'text-emerald-300');
-        } else if (meta.color === 'cyan') {
-          bannerEl.classList.add('bg-cyan-950/60', 'border-cyan-500/50', 'text-cyan-300');
-        } else {
-          bannerEl.classList.add('bg-rose-950/60', 'border-rose-500/50', 'text-rose-300');
-        }
-        document.getElementById('ending-type').textContent = meta.type;
-        document.getElementById('ending-title').textContent = meta.title;
-      } else {
-        bannerEl.classList.add('hidden');
-      }
-
-      // Choices
-      const choicesEl = document.getElementById('choices-container');
-      choicesEl.innerHTML = '';
-
-      if (scene.choices && scene.choices.length > 0) {
-        scene.choices.forEach(choice => {
-          const btn = document.createElement('button');
-          btn.className = 'w-full text-left px-5 py-3.5 rounded-xl bg-slate-700/70 hover:bg-emerald-600/20 hover:border-emerald-400 border border-slate-600 text-slate-100 font-medium transition flex items-center justify-between group';
-          btn.innerHTML = `<span>${choice.text}</span><span class="text-slate-400 group-hover:text-emerald-400 group-hover:translate-x-1 transition">→</span>`;
-          btn.onclick = () => renderScene(choice.next);
-          choicesEl.appendChild(btn);
-        });
-      } else {
-        const restartBtn = document.createElement('button');
-        restartBtn.className = 'w-full px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition text-center shadow-lg';
-        restartBtn.textContent = 'Play Again from the Beginning';
-        restartBtn.onclick = () => renderScene('sec1');
-        choicesEl.appendChild(restartBtn);
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // Modal Logic
-    const modal = document.getElementById('endings-modal');
-    function openModal() {
-      const unlocked = getUnlockedEndings();
-      const listEl = document.getElementById('endings-list');
-      listEl.innerHTML = ENDINGS_META.map(meta => {
-        const isUnlocked = unlocked.includes(meta.id);
-        return `
-          <div class="flex items-center justify-between p-3 rounded-xl border ${isUnlocked ? 'bg-slate-700/60 border-slate-500' : 'bg-slate-900/50 border-slate-700/60 opacity-60'}">
-            <div>
-              <p class="text-[11px] font-mono-tech ${isUnlocked ? (meta.color === 'rose' ? 'text-rose-400' : 'text-emerald-400') : 'text-slate-500'}">${meta.type}</p>
-              <p class="text-sm font-semibold ${isUnlocked ? 'text-white' : 'text-slate-500'}">${isUnlocked ? meta.title : '???'}</p>
-            </div>
-            <span class="text-xs font-mono-tech px-2 py-1 rounded ${isUnlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-500'}">
-              ${isUnlocked ? 'UNLOCKED' : 'LOCKED'}
-            </span>
-          </div>
-        `;
-      }).join('');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeModal() {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    document.getElementById('btn-endings').onclick = openModal;
-    document.getElementById('btn-close-modal').onclick = closeModal;
-    document.getElementById('btn-close-modal-2').onclick = closeModal;
-    document.getElementById('btn-restart-footer').onclick = () => renderScene('sec1');
-    document.getElementById('btn-reset-progress').onclick = () => {
-      if (confirm('Reset your endings collection?')) {
-        localStorage.removeItem(STORAGE_KEY);
-        updateEndingCounter();
-        openModal();
-      }
-    };
-    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
-
-    // Init
-    updateEndingCounter();
-    renderScene('sec1');
-  </script>
-</body>
-</html>
+      const textEl = document.
