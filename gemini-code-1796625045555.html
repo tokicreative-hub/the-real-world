@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Wrong Link: Ken's Side</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #e2e8f0;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100 selection:bg-emerald-500 selection:text-slate-900">
+
+  <!-- Header -->
+  <header class="w-full max-w-2xl px-4 py-4 flex items-center justify-between border-b border-slate-700/60 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
+    <div>
+      <p class="text-xs font-mono-tech text-emerald-400 tracking-wider uppercase">Interactive English Story</p>
+      <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">The Wrong Link <span class="text-slate-400 font-normal text-sm">| Ken's Side</span></h1>
+    </div>
+    <button id="btn-endings" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-medium transition">
+      <span>Endings</span>
+      <span id="ending-counter" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono-tech text-xs">0/6</span>
+    </button>
+  </header>
+
+  <!-- Main Story Container -->
+  <main class="w-full max-w-2xl flex-1 px-4 py-6 flex flex-col">
+    <div id="story-card" class="bg-slate-800/80 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden fade-in">
+      
+      <!-- Scene Header -->
+      <div class="px-5 py-3 bg-slate-900/60 border-b border-slate-700/70 flex items-center justify-between">
+        <span id="scene-badge" class="text-xs font-mono-tech uppercase tracking-wider text-cyan-400 font-semibold">SEC. 1</span>
+        <span id="scene-location" class="text-xs sm:text-sm text-slate-300 font-medium">Main Gate (8:35 AM)</span>
+      </div>
+
+      <!-- Illustration Area (4:3) -->
+      <div class="relative w-full aspect-[4/3] bg-slate-900 flex items-center justify-center overflow-hidden border-b border-slate-700/70">
+        <img id="scene-image" src="" alt="Scene illustration" class="w-full h-full object-cover hidden">
+        <div id="image-placeholder" class="flex flex-col items-center justify-center text-slate-500 p-6 text-center">
+          <svg class="w-10 h-10 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          <p class="text-xs font-mono-tech">Illustration Placeholder</p>
+          <p id="placeholder-filename" class="text-xs font-mono-tech text-slate-400 mt-1">k_sec1.jpeg</p>
+        </div>
+      </div>
+
+      <!-- Audio Player -->
+      <div class="px-5 py-3 bg-slate-900/40 border-b border-slate-700/70 flex items-center gap-3">
+        <span class="text-xs font-mono-tech text-slate-400 uppercase shrink-0">Audio</span>
+        <audio id="scene-audio" controls class="w-full h-8 accent-emerald-500">
+          Your browser does not support the audio element.
+        </audio>
+      </div>
+
+      <!-- Story Text -->
+      <div class="p-5 sm:p-7 space-y-4 text-base sm:text-lg leading-relaxed text-slate-200" id="scene-text">
+        <!-- Paragraphs injected by JS -->
+      </div>
+
+      <!-- Ending Banner (Hidden unless ending) -->
+      <div id="ending-banner" class="hidden mx-5 sm:mx-7 mb-5 p-4 rounded-xl border text-center">
+        <p id="ending-type" class="text-xs font-mono-tech uppercase tracking-widest mb-1"></p>
+        <h2 id="ending-title" class="text-lg sm:text-xl font-bold"></h2>
+      </div>
+
+      <!-- Choices Area -->
+      <div id="choices-container" class="px-5 sm:px-7 pb-6 pt-2 flex flex-col gap-3">
+        <!-- Buttons injected by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full max-w-2xl px-4 py-4 text-center text-xs text-slate-500 flex items-center justify-between border-t border-slate-800">
+    <span>The Wrong Link: Ken's Side (CEFR A1+)</span>
+    <button id="btn-restart-footer" class="text-slate-400 hover:text-emerald-400 underline transition">Restart Story</button>
+  </footer>
+
+  <!-- Endings Modal -->
+  <div id="endings-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-600 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4 border-b border-slate-700 pb-3">
+        <h3 class="text-lg font-bold text-white">Endings Collection</h3>
+        <button id="btn-close-modal" class="text-slate-400 hover:text-white text-xl leading-none">×</button>
+      </div>
+      <div id="endings-list" class="space-y-2.5 mb-5">
+        <!-- List injected by JS -->
+      </div>
+      <div class="flex items-center justify-between pt-3 border-t border-slate-700">
+        <button id="btn-reset-progress" class="text-xs text-rose-400 hover:text-rose-300 underline">Reset Collection</button>
+        <button id="btn-close-modal-2" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-medium text-white transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ENDINGS_META = [
+      { id: 'true1', type: 'TRUE END 1', title: 'Frozen Campus', color: 'emerald' },
+      { id: 'true2', type: 'TRUE END 2', title: 'The Real World', color: 'cyan' },
+      { id: 'bad1',  type: 'BAD END 1',  title: 'Ignored the Warning', color: 'rose' },
+      { id: 'bad2',  type: 'BAD END 2',  title: 'Memory Reset', color: 'rose' },
+      { id: 'bad3',  type: 'BAD END 3',  title: 'Gray Dust', color: 'rose' },
+      { id: 'bad4',  type: 'BAD END 4',  title: 'Version 2.0', color: 'rose' }
+    ];
+
+    const STORY = {
+      sec1: {
+        badge: 'SEC. 1',
+        location: 'Main Gate (8:35 AM)',
+        image: 'k_sec1.jpeg',
+        audio: 'k_sec1.mp3',
+        text: [
+          'Rain falls on the university campus. Ken waves goodbye to Maya and walks away.',
+          'Suddenly, his phone vibrates. Gray lines flash across the screen.',
+          '"That\'s strange," Ken says. He smiles a little. "Is my phone broken?"',
+          'Then, a new email pops up.<br><span class="font-mono-tech text-sm text-cyan-300">Subject: Room Change for Class 1. Click here.</span>',
+          'Ken stops. "Wait. Maya got an email like this, too."'
+        ],
+        choices: [
+          { text: 'Tap the link.', next: 'sec2' },
+          { text: 'Delete the email and go to class.', next: 'bad1' }
+        ]
+      },
+      bad1: {
+        badge: 'BAD END 1',
+        location: 'Blank Classroom',
+        image: 'k_bad1.jpeg',
+        audio: 'k_bad1.mp3',
+        text: [
+          '"It\'s just spam," Ken says. He deletes the email and walks to his classroom.',
+          'He opens the door.',
+          'Inside, there are no desks. No teacher. No students. Everything is just bright white.',
+          '"What...?"',
+          'Before Ken can step back, the white light covers him. Everything disappears.'
+        ],
+        ending: 'bad1',
+        choices: []
+      },
+      sec2: {
+        badge: 'SEC. 2',
+        location: 'Campus Walkway',
+        image: 'k_sec2.jpeg',
+        audio: 'k_sec2.mp3',
+        text: [
+          'Ken taps the link. The screen goes black for three seconds. Then, a new app appears. It is a black icon with white letters: <strong class="font-mono-tech text-white">NEXT</strong>.',
+          'Ken tries to delete it, but it will not go away.',
+          '"Whoa, a tough virus," he mutters. As an IT student, he is actually curious.',
+          'He opens the app. A blue arrow appears on the screen with a message:<br><span class="font-mono-tech text-sm text-rose-400">System Error Detected.</span>'
+        ],
+        choices: [
+          { text: 'Follow the arrow to the library.', next: 'sec3' },
+          { text: 'Stop by the cafeteria for coffee first.', next: 'sec4' }
+        ]
+      },
+      sec3: {
+        badge: 'SEC. 3',
+        location: 'University Library',
+        image: 'k_sec3.jpeg',
+        audio: 'k_sec3.mp3',
+        text: [
+          'The library is very quiet. Ken walks to the IT section and picks up a book. He opens it and freezes.',
+          'There are no words. Every page is full of <strong class="font-mono-tech text-emerald-300">0s and 1s</strong>.',
+          'He looks up. At the counter, a librarian puts a book on the shelf, takes it off, and puts it back again. Over and over.',
+          'Suddenly, Ken\'s phone buzzes. It finds a weak Wi-Fi signal: <strong class="font-mono-tech text-cyan-300">OLD_LAB_01</strong>.',
+          '"Wait... Dad told me about an old computer room in the basement!"'
+        ],
+        choices: [
+          { text: 'Follow the Wi-Fi signal to the basement.', next: 'sec5' },
+          { text: 'Take a video of the librarian with your phone.', next: 'sec6' }
+        ]
+      },
+      sec4: {
+        badge: 'SEC. 4',
+        location: 'Campus Cafeteria',
+        image: 'k_sec4.jpeg',
+        audio: 'k_sec4.mp3',
+        text: [
+          '"I need coffee before I fix this," Ken says. He walks into the cafeteria, but something is wrong.',
+          'A staff member is pouring coffee. The cup is already full, and hot coffee is spilling onto the floor. The staff member does not stop.',
+          'Ken looks out the window. Some raindrops are frozen in mid-air.',
+          'His phone buzzes. It picks up a hidden Wi-Fi signal: <strong class="font-mono-tech text-cyan-300">OLD_LAB_01</strong>. "No way... The old basement computer room Dad talked about?"',
+          'Just then, three men in black suits walk into the cafeteria.'
+        ],
+        choices: [
+          { text: 'Leave quickly and head to the basement.', next: 'sec5' },
+          { text: 'Ask the men in black suits for help.', next: 'bad2' }
+        ]
+      },
+      bad2: {
+        badge: 'BAD END 2',
+        location: 'System Reset',
+        image: 'k_bad2.jpeg',
+        audio: 'k_bad2.mp3',
+        text: [
+          '"Excuse me! Something is really wrong here!" Ken calls out.',
+          'The three men stop and turn around. They have the exact same face, the same black glasses, and no expression.',
+          '"System error found," one says. They hold up their phones. A bright white flash hits Ken\'s eyes.',
+          'The next second, Ken is standing at the main gate. It is 8:30 AM.',
+          'He does not remember Maya. He does not remember the email.'
+        ],
+        ending: 'bad2',
+        choices: []
+      },
+      sec5: {
+        badge: 'SEC. 5',
+        location: 'Main Building Hallway',
+        image: 'k_sec5.jpeg',
+        audio: 'k_sec5.mp3',
+        text: [
+          'Ken runs down the hallway, looking for the basement stairs. Suddenly, he stops.',
+          'At the end of the hall, three men in black suits are walking toward him. They have the exact same face and black glasses.',
+          'One man looks at his phone. Ken catches a glimpse of the screen: <span class="font-mono-tech text-sm text-rose-400">Target: 042</span>.',
+          '"They don\'t look friendly," Ken whispers.'
+        ],
+        choices: [
+          { text: 'Run into the emergency stairwell.', next: 'sec7' },
+          { text: 'Hide in an empty classroom.', next: 'sec6' }
+        ]
+      },
+      sec6: {
+        badge: 'SEC. 6',
+        location: 'Close Call',
+        image: 'k_sec6.jpeg',
+        audio: 'k_sec6.mp3',
+        text: [
+          'Ken ducks behind a desk, holding his breath. <strong class="text-rose-400">BEEP!</strong>',
+          'His phone makes a loud sound. The footsteps outside stop. The doorknob turns.',
+          '"Think, Ken, think!" He quickly turns on <strong>Airplane Mode</strong> to cut the signal.',
+          'The men open the door, look around, and stare at their phones. Their screens go blank.',
+          'While they are confused, Ken slips out through the back door and runs.'
+        ],
+        choices: [
+          { text: 'Hurry to the basement stairs.', next: 'sec7' }
+        ]
+      },
+      sec7: {
+        badge: 'SEC. 7',
+        location: 'Basement Stairs',
+        image: 'k_sec7.jpeg',
+        audio: 'k_sec7.mp3',
+        text: [
+          'Ken reaches the dark stairs leading to the basement. He turns off Airplane Mode. The <strong class="font-mono-tech">NEXT</strong> app flashes red.',
+          '<span class="font-mono-tech text-sm text-rose-400">WARNING: UPDATE TO VERSION 2.0 IN 03:00.</span>',
+          'Down the hall, he hears footsteps running into the main computer room. Is that Maya?',
+          'At the same time, he sees a faint green light at the very back—the old server room his father used to talk about.'
+        ],
+        choices: [
+          { text: 'Run into the main computer room.', next: 'sec8' },
+          { text: 'Go to the old server room in the back.', next: 'sec11' }
+        ]
+      },
+      sec8: {
+        badge: 'SEC. 8',
+        location: 'Basement Computer Room',
+        image: 'k_sec8.jpeg',
+        audio: 'k_sec8.mp3',
+        text: [
+          'Ken pushes open the heavy door. Maya is standing in front of a glowing monitor!',
+          '"Maya! You got the email too?" Ken shouts.',
+          'Maya turns around, looking relieved. On the screen, Ken sees the words: <strong class="font-mono-tech text-cyan-300">Maya - Test Data 042</strong>.',
+          '<em>BANG! BANG!</em> The men in black suits are pounding on the door.',
+          '"We don\'t have much time!" Ken says. He spots a cable on the desk—and a big red switch on the wall labeled <strong class="font-mono-tech text-rose-400">EMERGENCY POWER OFF</strong>.'
+        ],
+        choices: [
+          { text: 'Help Maya connect her phone to the main computer.', next: 'sec9' },
+          { text: 'Pull the red emergency power switch.', next: 'sec10' }
+        ]
+      },
+      sec9: {
+        badge: 'TRUE END 1',
+        location: 'Frozen Campus',
+        image: 'k_sec9.jpeg',
+        audio: 'k_sec9.mp3',
+        text: [
+          '"Connect your phone! Let\'s stop the system!" Ken says. Maya plugs in the cable. Together, they press <strong class="font-mono-tech text-cyan-300">[FREEZE]</strong>.',
+          'The pounding on the door stops instantly.',
+          'Ken slowly opens the door and steps outside with Maya. The campus is completely silent. Raindrops hang frozen in the air. The three men in black suits stand still like statues.',
+          'In the distance, a bright white door glows with the word: <strong class="font-mono-tech text-white">EXIT</strong>.',
+          'Ken smiles and looks at Maya. "Ready to go?" They walk toward the light together.'
+        ],
+        ending: 'true1',
+        choices: []
+      },
+      sec10: {
+        badge: 'BAD END 3',
+        location: 'Gray Dust',
+        image: 'k_sec10.jpeg',
+        audio: 'k_sec10.mp3',
+        text: [
+          '"If I cut the power, the update will stop!" Ken shouts. "Ken, wait—!" Maya cries out.',
+          'Ken pulls the red switch down. The lights go out. The monitor dies.',
+          'Suddenly, Ken feels cold. He looks down at his hands. They are turning into gray dust.',
+          '"Maya...?"',
+          'The gray dust blows away in the dark room, and Ken disappears.'
+        ],
+        ending: 'bad3',
+        choices: []
+      },
+      sec11: {
+        badge: 'SEC. 11',
+        location: 'The Old Server Room',
+        image: 'k_sec11.jpeg',
+        audio: 'k_sec11.mp3',
+        text: [
+          'Ken runs past the main room and opens a rusty door at the back. Inside, it is dusty and quiet. Only one very old computer is running.',
+          'On the green screen, a message blinks:<br><span class="font-mono-tech text-sm text-emerald-400">ADMIN LOGIN — PASSWORD:</span>',
+          'Ken thinks fast. "Dad worked in this room when he was a student. He always joked about his favorite password..."',
+          'He remembers his father smiling and saying, <em>"Even on a rainy day, remember the blue sky."</em>'
+        ],
+        choices: [
+          { text: 'Type BLUE_SKY.', next: 'sec12' },
+          { text: 'Try to hack the system with a force-quit command.', next: 'sec14_hack' }
+        ]
+      },
+      sec12: {
+        badge: 'SEC. 12',
+        location: 'The Truth on the Screen',
+        image: 'k_sec12.jpeg',
+        audio: 'k_sec12.mp3',
+        text: [
+          'Ken types <strong class="font-mono-tech text-emerald-300">BLUE_SKY</strong> and hits Enter. <span class="font-mono-tech text-emerald-400">ACCESS GRANTED.</span> "Yes! Thanks, Dad!"',
+          'A list of all data on the campus fills the screen. Ken quickly types Maya\'s name, and then his own. He freezes.',
+          '<div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700 font-mono-tech text-xs sm:text-sm space-y-1"><p class="text-rose-400">Maya — Status: Test Data 042 (DELETE IN 01:00)</p><p class="text-cyan-300">Ken — Status: Guest User (External Access)</p></div>',
+          '"Wait... Maya is data? And I\'m... from the outside?" The countdown drops to 45 seconds. If he does nothing, Maya will be deleted.'
+        ],
+        choices: [
+          { text: 'Lock Maya\'s data with [PROTECT], then press [LOG OUT].', next: 'sec13' },
+          { text: 'Leave the computer and run to find Maya in person.', next: 'sec14' }
+        ]
+      },
+      sec13: {
+        badge: 'SEC. 13',
+        location: 'White Light',
+        image: 'k_sec13.jpeg',
+        audio: 'k_sec13.mp3',
+        text: [
+          '"I can\'t let them delete her!" Ken uses his father\'s admin access and clicks <strong class="font-mono-tech text-emerald-300">[PROTECT]</strong> on Test Data 042.',
+          '<span class="font-mono-tech text-sm text-emerald-400">DATA 042: PROTECTED. SAFE FROM UPDATE.</span>',
+          '"Okay, she\'s safe for now," Ken breathes out.',
+          'The room begins to shake as Version 2.0 starts. Ken looks at the last button on the screen: <strong class="font-mono-tech text-cyan-300">[LOG OUT]</strong>.',
+          'He takes a deep breath and presses it. A blinding white light fills the room.'
+        ],
+        choices: [
+          { text: 'Open your eyes...', next: 'sec15' }
+        ]
+      },
+      sec14_hack: {
+        badge: 'BAD END 4',
+        location: 'Version 2.0',
+        image: 'k_sec14.jpeg',
+        audio: 'k_sec14.mp3',
+        text: [
+          'Ken types a force-quit command, but the screen flashes red: <span class="font-mono-tech text-rose-400">ACCESS DENIED. SYSTEM LOCKED.</span>',
+          '<span class="font-mono-tech text-sm text-rose-400">00:03... 00:02... 00:01... 00:00.</span> The gray sky outside flashes white.',
+          'The next moment, the rain is gone. The sun is shining on a bright Monday morning. Students are laughing and walking to class.',
+          'Ken runs to the main gate. "Excuse me, have you seen Maya?" he asks a classmate.',
+          '"Maya? Who\'s that?" the classmate laughs. Nobody remembers her. Only Ken does.'
+        ],
+        ending: 'bad4',
+        choices: []
+      },
+      sec14: {
+        badge: 'BAD END 4',
+        location: 'Version 2.0',
+        image: 'k_sec14.jpeg',
+        audio: 'k_sec14.mp3',
+        text: [
+          'Ken runs out of the room, shouting Maya\'s name. <span class="font-mono-tech text-sm text-rose-400">00:03... 00:02... 00:01... 00:00.</span>',
+          'The gray sky flashes white.',
+          'The next moment, the rain is gone. The sun is shining on a bright Monday morning. Students are laughing and walking to class.',
+          'Ken runs to the main gate, looking everywhere. "Excuse me, have you seen Maya?" he asks a classmate.',
+          '"Maya? Who\'s that?" the classmate laughs. Nobody remembers her. Only Ken does.'
+        ],
+        ending: 'bad4',
+        choices: []
+      },
+      sec15: {
+        badge: 'SEC. 15',
+        location: 'A Quiet Room',
+        image: 'k_sec15.jpeg',
+        audio: 'k_sec15.mp3',
+        text: [
+          'Ken opens his eyes. There is no rain. No gray sky. He is sitting in a quiet, sunlit room—his father\'s study.',
+          'On the desk in front of him, a computer monitor is glowing. On the screen, a girl in a beige trench coat is standing alone in the rain on a dark campus. It is Maya.',
+          'Next to the keyboard, there is a small yellow sticky note in his father\'s handwriting:',
+          '<div class="bg-amber-200/90 text-slate-900 p-3 rounded shadow font-semibold text-center">"Find the backdoor, Ken. Save 042."</div>'
+        ],
+        choices: [
+          { text: 'Put your hands on the keyboard.', next: 'sec16' }
+        ]
+      },
+      sec16: {
+        badge: 'TRUE END 2',
+        location: 'The Real World',
+        image: 'k_sec16.jpeg',
+        audio: 'k_sec16.mp3',
+        text: [
+          'Ken stares at the note, then back at the screen.',
+          'His heart is pounding, but he smiles. This is the biggest puzzle of his life—and he is not going to lose.',
+          'He takes a deep breath and places his hands on the keyboard.',
+          '"Wait for me, Maya," Ken says softly. "I\'m coming back."'
+        ],
+        ending: 'true2',
+        choices: []
+      }
+    };
+
+    // State & Storage
+    const STORAGE_KEY = 'wrong_link_ken_endings';
+    function getUnlockedEndings() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+    function unlockEnding(endingId) {
+      const unlocked = getUnlockedEndings();
+      if (!unlocked.includes(endingId)) {
+        unlocked.push(endingId);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(unlocked));
+      }
+      updateEndingCounter();
+    }
+    function updateEndingCounter() {
+      const count = getUnlockedEndings().length;
+      document.getElementById('ending-counter').textContent = `${count}/${ENDINGS_META.length}`;
+    }
+
+    // Render Scene
+    function renderScene(sceneId) {
+      const scene = STORY[sceneId];
+      if (!scene) return;
+
+      const card = document.getElementById('story-card');
+      card.classList.remove('fade-in');
+      void card.offsetWidth; // Trigger reflow
+      card.classList.add('fade-in');
+
+      document.getElementById('scene-badge').textContent = scene.badge;
+      document.getElementById('scene-location').textContent = scene.location;
+
+      // Image handling with graceful placeholder fallback
+      const imgEl = document.getElementById('scene-image');
+      const placeholderEl = document.getElementById('image-placeholder');
+      document.getElementById('placeholder-filename').textContent = scene.image;
+      
+      imgEl.classList.add('hidden');
+      placeholderEl.classList.remove('hidden');
+      imgEl.onload = () => {
+        imgEl.classList.remove('hidden');
+        placeholderEl.classList.add('hidden');
+      };
+      imgEl.onerror = () => {
+        imgEl.classList.add('hidden');
+        placeholderEl.classList.remove('hidden');
+      };
+      imgEl.src = scene.image;
+
+      // Audio handling
+      const audioEl = document.getElementById('scene-audio');
+      audioEl.pause();
+      audioEl.src = scene.audio;
+      audioEl.load();
+
+      // Text
+      const textEl = document.getElementById('scene-text');
+      textEl.innerHTML = scene.text.map(p => `<p>${p}</p>`).join('');
+
+      // Ending Banner
+      const bannerEl = document.getElementById('ending-banner');
+      if (scene.ending) {
+        unlockEnding(scene.ending);
+        const meta = ENDINGS_META.find(e => e.id === scene.ending);
+        bannerEl.classList.remove('hidden', 'bg-emerald-950/60', 'border-emerald-500/50', 'text-emerald-300', 'bg-cyan-950/60', 'border-cyan-500/50', 'text-cyan-300', 'bg-rose-950/60', 'border-rose-500/50', 'text-rose-300');
+        if (meta.color === 'emerald') {
+          bannerEl.classList.add('bg-emerald-950/60', 'border-emerald-500/50', 'text-emerald-300');
+        } else if (meta.color === 'cyan') {
+          bannerEl.classList.add('bg-cyan-950/60', 'border-cyan-500/50', 'text-cyan-300');
+        } else {
+          bannerEl.classList.add('bg-rose-950/60', 'border-rose-500/50', 'text-rose-300');
+        }
+        document.getElementById('ending-type').textContent = meta.type;
+        document.getElementById('ending-title').textContent = meta.title;
+      } else {
+        bannerEl.classList.add('hidden');
+      }
+
+      // Choices
+      const choicesEl = document.getElementById('choices-container');
+      choicesEl.innerHTML = '';
+
+      if (scene.choices && scene.choices.length > 0) {
+        scene.choices.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left px-5 py-3.5 rounded-xl bg-slate-700/70 hover:bg-emerald-600/20 hover:border-emerald-400 border border-slate-600 text-slate-100 font-medium transition flex items-center justify-between group';
+          btn.innerHTML = `<span>${choice.text}</span><span class="text-slate-400 group-hover:text-emerald-400 group-hover:translate-x-1 transition">→</span>`;
+          btn.onclick = () => renderScene(choice.next);
+          choicesEl.appendChild(btn);
+        });
+      } else {
+        const restartBtn = document.createElement('button');
+        restartBtn.className = 'w-full px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition text-center shadow-lg';
+        restartBtn.textContent = 'Play Again from the Beginning';
+        restartBtn.onclick = () => renderScene('sec1');
+        choicesEl.appendChild(restartBtn);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Modal Logic
+    const modal = document.getElementById('endings-modal');
+    function openModal() {
+      const unlocked = getUnlockedEndings();
+      const listEl = document.getElementById('endings-list');
+      listEl.innerHTML = ENDINGS_META.map(meta => {
+        const isUnlocked = unlocked.includes(meta.id);
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl border ${isUnlocked ? 'bg-slate-700/60 border-slate-500' : 'bg-slate-900/50 border-slate-700/60 opacity-60'}">
+            <div>
+              <p class="text-[11px] font-mono-tech ${isUnlocked ? (meta.color === 'rose' ? 'text-rose-400' : 'text-emerald-400') : 'text-slate-500'}">${meta.type}</p>
+              <p class="text-sm font-semibold ${isUnlocked ? 'text-white' : 'text-slate-500'}">${isUnlocked ? meta.title : '???'}</p>
+            </div>
+            <span class="text-xs font-mono-tech px-2 py-1 rounded ${isUnlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-500'}">
+              ${isUnlocked ? 'UNLOCKED' : 'LOCKED'}
+            </span>
+          </div>
+        `;
+      }).join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-endings').onclick = openModal;
+    document.getElementById('btn-close-modal').onclick = closeModal;
+    document.getElementById('btn-close-modal-2').onclick = closeModal;
+    document.getElementById('btn-restart-footer').onclick = () => renderScene('sec1');
+    document.getElementById('btn-reset-progress').onclick = () => {
+      if (confirm('Reset your endings collection?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        updateEndingCounter();
+        openModal();
+      }
+    };
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+    // Init
+    updateEndingCounter();
+    renderScene('sec1');
+  </script>
+</body>
+</html>
