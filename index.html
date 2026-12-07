@@ -44,7 +44,7 @@
 
       <!-- Badge -->
       <div class="inline-flex items-center px-4 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 font-mono-tech text-[11px] sm:text-xs tracking-widest uppercase mb-5">
-        INTERACTIVE GAMEBOOK • CEFR A1+
+        INTERACTIVE GAMEBOOK &bull; CEFR A1+
       </div>
 
       <!-- Title -->
@@ -63,12 +63,12 @@
       <!-- Start Button -->
       <button id="btn-start-reading" class="w-full max-w-xs py-3.5 px-6 rounded-2xl bg-[#10b981] hover:bg-[#34d399] text-slate-950 font-bold text-base sm:text-lg shadow-lg shadow-emerald-500/20 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 mb-4">
         <span>Start Reading</span>
-        <span>→</span>
+        <span>&rarr;</span>
       </button>
 
       <!-- Endings Counter Button -->
       <button id="btn-cover-endings" class="px-5 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-2 mb-10">
-        <span class="text-emerald-400">✨</span>
+        <span class="text-emerald-400">&#10024;</span>
         <span>Endings Collected:</span>
         <span id="cover-ending-counter" class="font-mono-tech text-emerald-400 font-bold">0 / 6</span>
       </button>
@@ -165,7 +165,7 @@
 
   <!-- Footer -->
   <footer class="w-full max-w-2xl px-4 py-5 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2">
-    <span>The Wrong Link • Interactive English Reading Project</span>
+    <span>The Wrong Link &bull; Interactive English Reading Project</span>
     <button id="btn-restart-footer" class="hidden text-slate-400 hover:text-emerald-400 underline transition">Back to Title</button>
   </footer>
 
@@ -174,7 +174,7 @@
     <div class="bg-[#0b1322] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
         <h3 class="text-lg font-bold text-white">Endings Collection</h3>
-        <button id="btn-close-modal" class="text-slate-400 hover:text-white text-xl leading-none">×</button>
+        <button id="btn-close-modal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
       <div id="endings-list" class="space-y-2.5 mb-5">
         <!-- List injected by JS -->
@@ -611,7 +611,7 @@
         scene.choices.forEach(choice => {
           const btn = document.createElement('button');
           btn.className = 'w-full text-left px-5 py-3.5 rounded-xl bg-slate-900/80 hover:bg-emerald-500/15 hover:border-emerald-400 border border-slate-700 text-slate-100 font-medium transition flex items-center justify-between group';
-          btn.innerHTML = `<span>${choice.text}</span><span class="text-slate-400 group-hover:text-emerald-400 group-hover:translate-x-1 transition">→</span>`;
+          btn.innerHTML = `<span>${choice.text}</span><span class="text-slate-400 group-hover:text-emerald-400 group-hover:translate-x-1 transition">&rarr;</span>`;
           btn.onclick = () => renderScene(choice.next);
           choicesEl.appendChild(btn);
         });
