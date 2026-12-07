@@ -581,4 +581,103 @@
       audioEl.load();
 
       // Text
-      const textEl = document.
+      const textEl = document.getElementById('scene-text');
+      textEl.innerHTML = scene.text.map(p => `<p>${p}</p>`).join('');
+
+      // Ending Banner
+      const bannerEl = document.getElementById('ending-banner');
+      if (scene.ending) {
+        unlockEnding(scene.ending);
+        const meta = ENDINGS_META.find(e => e.id === scene.ending);
+        bannerEl.classList.remove('hidden', 'bg-emerald-950/60', 'border-emerald-500/50', 'text-emerald-300', 'bg-cyan-950/60', 'border-cyan-500/50', 'text-cyan-300', 'bg-rose-950/60', 'border-rose-500/50', 'text-rose-300');
+        if (meta.color === 'emerald') {
+          bannerEl.classList.add('bg-emerald-950/60', 'border-emerald-500/50', 'text-emerald-300');
+        } else if (meta.color === 'cyan') {
+          bannerEl.classList.add('bg-cyan-950/60', 'border-cyan-500/50', 'text-cyan-300');
+        } else {
+          bannerEl.classList.add('bg-rose-950/60', 'border-rose-500/50', 'text-rose-300');
+        }
+        document.getElementById('ending-type').textContent = meta.type;
+        document.getElementById('ending-title').textContent = meta.title;
+      } else {
+        bannerEl.classList.add('hidden');
+      }
+
+      // Choices
+      const choicesEl = document.getElementById('choices-container');
+      choicesEl.innerHTML = '';
+
+      if (scene.choices && scene.choices.length > 0) {
+        scene.choices.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left px-5 py-3.5 rounded-xl bg-slate-900/80 hover:bg-emerald-500/15 hover:border-emerald-400 border border-slate-700 text-slate-100 font-medium transition flex items-center justify-between group';
+          btn.innerHTML = `<span>${choice.text}</span><span class="text-slate-400 group-hover:text-emerald-400 group-hover:translate-x-1 transition">→</span>`;
+          btn.onclick = () => renderScene(choice.next);
+          choicesEl.appendChild(btn);
+        });
+      } else {
+        const restartBtn = document.createElement('button');
+        restartBtn.className = 'w-full px-5 py-3.5 rounded-xl bg-[#10b981] hover:bg-[#34d399] text-slate-950 font-bold transition text-center shadow-lg';
+        restartBtn.textContent = 'Play Again from the Beginning';
+        restartBtn.onclick = () => renderScene('sec1');
+        choicesEl.appendChild(restartBtn);
+
+        const titleBtn = document.createElement('button');
+        titleBtn.className = 'w-full px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-sm font-medium transition text-center';
+        titleBtn.textContent = 'Back to Title Screen';
+        titleBtn.onclick = showCover;
+        choicesEl.appendChild(titleBtn);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Modal Logic
+    const modal = document.getElementById('endings-modal');
+    function openModal() {
+      const unlocked = getUnlockedEndings();
+      const listEl = document.getElementById('endings-list');
+      listEl.innerHTML = ENDINGS_META.map(meta => {
+        const isUnlocked = unlocked.includes(meta.id);
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl border ${isUnlocked ? 'bg-slate-800/80 border-slate-600' : 'bg-slate-900/60 border-slate-800 opacity-60'}">
+            <div>
+              <p class="text-[11px] font-mono-tech ${isUnlocked ? (meta.color === 'rose' ? 'text-rose-400' : 'text-emerald-400') : 'text-slate-500'}">${meta.type}</p>
+              <p class="text-sm font-semibold ${isUnlocked ? 'text-white' : 'text-slate-500'}">${isUnlocked ? meta.title : '???'}</p>
+            </div>
+            <span class="text-xs font-mono-tech px-2 py-1 rounded ${isUnlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-500'}">
+              ${isUnlocked ? 'UNLOCKED' : 'LOCKED'}
+            </span>
+          </div>
+        `;
+      }).join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-start-reading').onclick = startStory;
+    document.getElementById('btn-cover-endings').onclick = openModal;
+    document.getElementById('btn-endings').onclick = openModal;
+    document.getElementById('btn-back-cover').onclick = showCover;
+    document.getElementById('btn-restart-footer').onclick = showCover;
+    document.getElementById('btn-close-modal').onclick = closeModal;
+    document.getElementById('btn-close-modal-2').onclick = closeModal;
+    document.getElementById('btn-reset-progress').onclick = () => {
+      if (confirm('Reset your endings collection?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        updateEndingCounter();
+        openModal();
+      }
+    };
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+    // Init
+    updateEndingCounter();
+  </script>
+</body>
+</html>
